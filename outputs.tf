@@ -6,7 +6,7 @@ output "instance_ids" {
   description = "Instance IDs for Session Manager access"
   value = {
     instance01 = aws_instance.spoke0-private-instance.id
-    # instance02 = aws_instance.frontend_private_instance02.id
+    # instance02 = aws_instance.spoke1-private-instance.id
     # instance03 = aws_instance.frontend_private_instance03.id
   }
 }
@@ -31,8 +31,8 @@ output "session_manager_commands" {
   # Install SessionManager Plugin
   # https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-macos-overview.html
   value = {
-    instance01 = "aws ssm start-session --target ${aws_instance.spoke0-private-instance.id}"
-    # instance02 = "aws ssm start-session --target ${aws_instance.frontend_private_instance02.id}"
+    instance01 = "aws ssm start-session --target ${aws_instance.spoke0-private-instance.id} --region ${var.aws_region}"
+    # instance02 = "aws ssm start-session --target ${aws_instance.spoke1-private-instance.id} --region ${var.aws_region_1}"
     # instance03 = "aws ssm start-session --target ${aws_instance.frontend_private_instance03.id}"
   }
 }

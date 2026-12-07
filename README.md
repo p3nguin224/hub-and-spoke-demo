@@ -1,15 +1,16 @@
 # Hub & Spoke VPC Endpoint Sharing POC
+Demo to test the SSM connection from Different Hub & Spoke VPC, with same region and different region.
 
-#### Why This is Secure !
+
+### Architcure
+Hub Region : Singapore (ap-southeast-1)  10.0.0.0/16
+Spoke Region 0 : Singapore (ap-southeast-1)  10.10.0.0/16
+Spoke Region 1 : Tokyo (ap-northeast-1)  172.16.0.0/16
 
 
-### S3 Endpoint for File Transfer
-But With SSM Session Manager, Files cannot be uploaded to EC2 via SCP unlike SSH access.
-For this reason, S3 Bucket and Gateway Endpoint are added. 
 
 ### Archecture Diagram
-![Architecture-Diagram.png](assets/Architecture-Diagram.png)
-- [View interactive diagram on Excalidraw](https://link.excalidraw.com/l/1TvXUYpGodL/86PSgRxRds6)
+- [View interactive diagram/notes on Excalidraw](https://link.excalidraw.com/l/1TvXUYpGodL/5VRmPGpfPpR)
 
 ## Installation Guide
 ### Install SessionManager Plugin on your laptop
@@ -41,9 +42,9 @@ s3_bucket = {
   "bucket_name" = "frontend-bucket-37440698322dc332e779c10551"
 }
 session_manager_commands = {
-  "instance01" = "aws ssm start-session --target i-099b099f9fd054ff1"
-  "instance02" = "aws ssm start-session --target i-06d0a47c26bfafd3b"
-  "instance03" = "aws ssm start-session --target i-0d498470787b7b75d"
+  "instance01" = "aws ssm start-session --target i-099b099f9fd054ff1 --region ap-southeast-1"
+  "instance02" = "aws ssm start-session --target i-06d0a47c26bfafd3b --region ap-southeast-1"
+  "instance03" = "aws ssm start-session --target i-0d498470787b7b75d --region ap-southeast-1"
 }
 session_manager_role_arn = "arn:aws:iam::217767010505:role/frontend-session-manager-role"
 vpc_endpoints = {
@@ -56,7 +57,7 @@ vpc_endpoints = {
 ## To Connect to your private EC2 instances
 ### To connect to private instance 01
 ```
-$ aws ssm start-session --target i-0dc8645c2ba4013ac
+$ aws ssm start-session --target i-0dc8645c2ba4013ac --region ap-southeast-1
 
 Starting session with SessionId: sai@hellocloud.io-7u95alc4od36lkd9hi7rk4xku4
 $ ip addr

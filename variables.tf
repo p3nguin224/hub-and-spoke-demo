@@ -57,6 +57,18 @@ variable "aws_region_1" {
   default     = "ap-northeast-1"
 }
 
+variable "spoke1_vpc_address_space" {
+  type        = string
+  description = "spoke VPC 0 CIDR Range"
+  default     = "172.16.0.0/16"
+}
+
+variable "spoke1_private_subnet_space" {
+  type        = string
+  description = "spoke0 private subnet CIDR Range"
+  default     = "172.16.100.0/24"
+}
+
 
 #############################################################
 # Spoke VPC 2 Variables

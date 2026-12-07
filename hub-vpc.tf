@@ -1,13 +1,6 @@
 #############################################################
 # Network Resources
 #############################################################
-data "aws_availability_zones" "singpore_azs" {
-  state = "available"
-  filter {
-    name   = "opt-in-status"
-    values = ["opt-in-not-required"]
-  }
-}
 
 resource "aws_vpc" "hub_vpc" {
 
@@ -58,10 +51,24 @@ resource "aws_security_group" "hub_endpoint_sg" {
   }
 }
 
-# Ingress rule for HTTPS traffic from VPC
+# Ingress rule for HTTPS traffic from Spoke 0 vpc
 resource "aws_vpc_security_group_ingress_rule" "vpc_endpoint_https_ingress" {
   security_group_id = aws_security_group.hub_endpoint_sg.id
   cidr_ipv4         = var.spoke0_vpc_address_space
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+  description       = "HTTPS from VPC for SSM & S3 Endpoint Access"
+
+  tags = {
+    Name = "hub-vpc-endpoint-https-ingress"
+  }
+}
+
+# Ingress rule for HTTPS traffic from Spoke 1 vpc
+resource "aws_vpc_security_group_ingress_rule" "vpc_endpoint_https_ingress1" {
+  security_group_id = aws_security_group.hub_endpoint_sg.id
+  cidr_ipv4         = var.spoke1_vpc_address_space
   from_port         = 443
   to_port           = 443
   ip_protocol       = "tcp"
@@ -171,7 +178,7 @@ resource "aws_vpc_endpoint" "ssm" {
   ]
 
   security_group_ids  = [aws_security_group.hub_endpoint_sg.id]
-  private_dns_enabled = false
+  private_dns_enabled = true
 
   tags = {
     Name = "hub-ssm-endpoint"
@@ -187,7 +194,7 @@ resource "aws_vpc_endpoint" "ssm_messages" {
   ]
 
   security_group_ids  = [aws_security_group.hub_endpoint_sg.id]
-  private_dns_enabled = false
+  private_dns_enabled = true
 
   tags = {
     Name = "hub-ssmmessages-endpoint"
@@ -203,7 +210,7 @@ resource "aws_vpc_endpoint" "ec2_messages" {
   ]
 
   security_group_ids  = [aws_security_group.hub_endpoint_sg.id]
-  private_dns_enabled = false
+  private_dns_enabled = true
 
   tags = {
     Name = "hub-ec2messages-endpoint"
@@ -219,7 +226,11 @@ resource "aws_vpc_endpoint" "s3_interface_endpoint" {
   ]
 
   security_group_ids  = [aws_security_group.hub_endpoint_sg.id]
-  private_dns_enabled = false
+  private_dns_enabled = true
+
+  dns_options {
+    private_dns_only_for_inbound_resolver_endpoint = false
+  }
 
   tags = {
     Name = "hub-s3-endpoint"
