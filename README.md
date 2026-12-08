@@ -1,36 +1,23 @@
 # Hub & Spoke VPC Endpoint Sharing POC
-Demo to test the SSM connection from Different Hub & Spoke VPC, with same region and different region.
+
+Proof of concept for testing AWS Systems Manager (SSM) connections across Hub-and-Spoke VPCs, both within the same region and across different regions.
+
+## Architecture
+
+| Role | Region | CIDR Block |
+| :--- | :--- | :--- |
+| Hub VPC | Singapore (`ap-southeast-1`) | `10.0.0.0/16` |
+| Spoke VPC 0 | Singapore (`ap-southeast-1`) | `10.10.0.0/16` |
+| Spoke VPC 1 | Tokyo (`ap-northeast-1`) | `172.16.0.0/16` |
+
+### Architecture Diagram
+- [View interactive diagram and notes on Excalidraw](https://link.excalidraw.com/l/1TvXUYpGodL/5VRmPGpfPpR)
 
 
-### Architcure
-Hub Region : Singapore (ap-southeast-1)  10.0.0.0/16
-Spoke Region 0 : Singapore (ap-southeast-1)  10.10.0.0/16
-Spoke Region 1 : Tokyo (ap-northeast-1)  172.16.0.0/16
-
-
-
-### Archecture Diagram
-- [View interactive diagram/notes on Excalidraw](https://link.excalidraw.com/l/1TvXUYpGodL/5VRmPGpfPpR)
-
-## Installation Guide
-### Install SessionManager Plugin on your laptop
-```
-https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-macos-overview.html
-```
-```
-curl "https://s3.amazonaws.com/session-manager-downloads/plugin/latest/mac_arm64/session-manager-plugin.pkg" -o "session-manager-plugin.pkg"
-```
-```
-sudo installer -pkg session-manager-plugin.pkg -target /
-
-sudo ln -s /usr/local/sessionmanagerplugin/bin/session-manager-plugin /usr/local/bin/session-manager-plugin
-```
-```
-rm -rf session-manager-plugin.pkg 
-```
 
 ### Terraform Outputs
-```
+
+```hcl
 Outputs:
 
 instance_ids = {
@@ -54,9 +41,13 @@ vpc_endpoints = {
 }
 ```
 
-## To Connect to your private EC2 instances
-### To connect to private instance 01
-```
+---
+
+## Connecting to Private EC2 Instances
+
+### Private Instance 01
+
+```bash
 $ aws ssm start-session --target i-0dc8645c2ba4013ac --region ap-southeast-1
 
 Starting session with SessionId: sai@hellocloud.io-7u95alc4od36lkd9hi7rk4xku4
@@ -76,13 +67,13 @@ $ ip addr
 $ hostname
 ip-10-0-253-25
 ```
-### To connect to private instance 02
-```
-$ aws ssm start-session --target i-039a8df4d71a26720
+
+### Private Instance 02
+
+```bash
+$ aws ssm start-session --target i-039a8df4d71a26720 --region ap-southeast-1
 
 Starting session with SessionId: sai@hellocloud.io-6fenrzlcba4qvag3ecg9gnipxi
-$ 
-$ 
 $ ip addr
 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
     link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
@@ -98,7 +89,18 @@ $ ip addr
        valid_lft forever preferred_lft forever
 ```
 
-### To access S3 bucket from instance
+### Accessing the S3 Bucket from an Instance
+
+```bash
+$ aws s3 ls s3://hub-spoke-demo-bucket-37440698322dc332e779c10551
 ```
-$ aws s3 ls s3://frontend-bucket-37440698322dc332e779c10551
-```
+
+---
+
+## Findings
+
+1. **Cross-VPC TLS verification failure:** Even when VPC peering is established, the EC2 SSM agent cannot reach an SSM endpoint in a different VPC directly due to TLS certificate verification.
+2. **Custom PHZ with `private_dns_enabled`:** Creating a Private Hosted Zone (PHZ) with `private_dns_enabled = true` allows the EC2 instance to resolve the endpoint using the PHZ records, and the connection succeeds.
+3. **Missing custom PHZ:** If no custom PHZ is created and `private_dns_enabled = true` is set, the AWS-managed hosted zone attaches only to the Hub VPC. Spoke VPC instances cannot resolve the DNS name and fail to connect.
+4. **Associate PHZ with Spoke VPCs only:** Associating the custom PHZ exclusively with the Spoke VPCs resolves the issue and works as expected.
+5. **DNS conflict on the Hub VPC:** Associating both the Hub and Spoke VPCs with the custom PHZ while `private_dns_enabled = true` causes a DNS domain conflict in the Hub VPC, because the Hub VPC attempts to associate with both the custom PHZ and the AWS-managed PHZ for the same domain name.
