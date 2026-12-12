@@ -1,0 +1,18 @@
+# Directories
+.terraform/
+
+# Files
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.auto.tfvars
+
+# Logs
+*.log
+
+# Keys
+*.pem
+*.pub
+*.key
+*.env
+*.crt
