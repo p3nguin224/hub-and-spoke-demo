@@ -71,3 +71,33 @@ variable "tokyo" {
   }
 
 }
+
+
+#############################################################
+# Ireland
+#############################################################
+variable "ireland" {
+  description = "variables to use for Singapore region"
+  type = object({
+    region       = string
+    aws_profile  = string
+    hub_prefix   = string
+    spoke_prefix = string
+
+    tags = map(string)
+  })
+
+  default = {
+    region       = "eu-west-1"
+    aws_profile  = "irl-admin"
+    hub_prefix   = "irl-hub"
+    spoke_prefix = "irl-spoke"
+
+    tags = {
+      "Terraform" = "true"
+      "Env"       = "test"
+    }
+
+  }
+
+}

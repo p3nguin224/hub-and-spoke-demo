@@ -21,23 +21,34 @@ Proof of concept for testing AWS Systems Manager (SSM) connections across Hub-an
 Outputs:
 
 instance_ids = {
-  "instance01" = "i-099b099f9fd054ff1"
-  "instance02" = "i-06d0a47c26bfafd3b"
+  "irl_spoke1_instance01" = "aws ssm start-session --target i-0dfa0db08f516c091 --region eu-west-1"
+  "irl_spoke2_instance02" = "aws ssm start-session --target i-0bd3ff2bcdd6d816b --region eu-west-1"
+  "sgp_spoke1_instance01" = "aws ssm start-session --target i-0d36413eed8859419 --region ap-southeast-1"
+  "sgp_spoke2_instance02" = "aws ssm start-session --target i-0e62a7ed05939e784 --region ap-southeast-1"
+  "tky_spoke1_instance01" = "aws ssm start-session --target i-02a404d2b0f1d672a --region ap-northeast-1"
+  "tky_spoke2_instance02" = "aws ssm start-session --target i-01677e1a750a295c0 --region ap-northeast-1"
+}
+route53_records = {
+  "ireland_records" = [
+    "ec2messages.eu-west-1.amazonaws.com",
+    "ssm.eu-west-1.amazonaws.com",
+    "ssmmessages.eu-west-1.amazonaws.com",
+  ]
+  "singapore_records" = [
+    "ec2messages.ap-southeast-1.amazonaws.com",
+    "s3.ap-southeast-1.amazonaws.com",
+    "ssm.ap-southeast-1.amazonaws.com",
+    "ssmmessages.ap-southeast-1.amazonaws.com",
+  ]
+  "tokyo_records" = [
+    "ec2messages.ap-northeast-1.amazonaws.com",
+    "ssm.ap-northeast-1.amazonaws.com",
+    "ssmmessages.ap-northeast-1.amazonaws.com",
+  ]
 }
 s3_bucket = {
-  "bucket_arn" = "arn:aws:s3:::frontend-bucket-37440698322dc332e779c10551"
-  "bucket_name" = "frontend-bucket-37440698322dc332e779c10551"
-}
-session_manager_commands = {
-  "instance01" = "aws ssm start-session --target i-099b099f9fd054ff1 --region ap-southeast-1"
-  "instance02" = "aws ssm start-session --target i-06d0a47c26bfafd3b --region ap-southeast-1"
-  "instance03" = "aws ssm start-session --target i-0d498470787b7b75d --region ap-southeast-1"
-}
-session_manager_role_arn = "arn:aws:iam::217767010505:role/frontend-session-manager-role"
-vpc_endpoints = {
-  "ec2_messages" = "vpce-084a6259c1ef258b6"
-  "ssm" = "vpce-04863b52a98fa6a4f"
-  "ssm_messages" = "vpce-0df1fe0ba239278f7"
+  "bucket_arn" = "arn:aws:s3:::demo-bucket-698b952e4aa9a4d50bc2bbbff6"
+  "bucket_name" = "demo-bucket-698b952e4aa9a4d50bc2bbbff6"
 }
 ```
 
@@ -68,26 +79,6 @@ $ hostname
 ip-10-0-253-25
 ```
 
-### Private Instance 02
-
-```bash
-$ aws ssm start-session --target i-039a8df4d71a26720 --region ap-southeast-1
-
-Starting session with SessionId: sai@hellocloud.io-6fenrzlcba4qvag3ecg9gnipxi
-$ ip addr
-1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
-    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
-    inet 127.0.0.1/8 scope host lo
-       valid_lft forever preferred_lft forever
-    inet6 ::1/128 scope host noprefixroute 
-       valid_lft forever preferred_lft forever
-2: enX0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 qdisc fq_codel state UP group default qlen 1000
-    link/ether 06:09:dc:b6:8b:27 brd ff:ff:ff:ff:ff:ff
-    inet 10.0.254.248/24 metric 100 brd 10.0.254.255 scope global dynamic enX0
-       valid_lft 2494sec preferred_lft 2494sec
-    inet6 fe80::409:dcff:feb6:8b27/64 scope link 
-       valid_lft forever preferred_lft forever
-```
 
 ### Accessing the S3 Bucket from an Instance
 

@@ -20,4 +20,10 @@ provider "aws" {
   profile = var.tokyo.aws_profile
 }
 
+provider "aws" {
+  # different aws account profile
+  alias   = "ireland-provider"
+  region  = var.ireland.region
+  profile = var.ireland.aws_profile
+}
 

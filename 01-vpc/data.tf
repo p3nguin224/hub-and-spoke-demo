@@ -17,55 +17,15 @@ data "aws_availability_zones" "tokyo_azs" {
   }
 }
 
-
-data "aws_ami" "al2023_private_instance_ami" {
-  most_recent = true
-  owners      = ["amazon"]
-
+data "aws_availability_zones" "ireland_azs" {
+  provider = aws.ireland-provider
+  state    = "available"
+  region   = var.ireland.region
   filter {
-    name   = "name"
-    values = ["al2023-ami-2023.*-x86_64"]
-  }
-
-  filter {
-    name   = "architecture"
-    values = ["x86_64"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
-
-  filter {
-    name   = "root-device-type"
-    values = ["ebs"]
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
   }
 }
 
-data "aws_ami" "tokyo_al2023_private_instance_ami" {
-  provider    = aws.tokyo-provider
-  most_recent = true
-  owners      = ["amazon"]
 
-  filter {
-    name   = "name"
-    values = ["al2023-ami-2023.*-x86_64"]
-  }
-
-  filter {
-    name   = "architecture"
-    values = ["x86_64"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
-
-  filter {
-    name   = "root-device-type"
-    values = ["ebs"]
-  }
-}
 
